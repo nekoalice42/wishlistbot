@@ -1,0 +1,9 @@
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - linuxX64
+
+apply: 
+  - //module-templates/common.module-template.yaml
+  - //module-templates/library.module-template.yaml

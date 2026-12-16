@@ -1,0 +1,13 @@
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+#    - linuxX64  # exposed is jvm-only.
+
+apply: 
+  - //module-templates/common.module-template.yaml
+  - //module-templates/library.module-template.yaml
+  - //module-templates/exposed.module-template.yaml
+
+dependencies: 
+  - //core

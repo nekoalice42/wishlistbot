@@ -1,0 +1,8 @@
+product: jvm/app
+
+apply:
+  - //module-templates/common.module-template.yaml
+  - //module-templates/exposed.module-template.yaml
+
+#dependencies:
+#  - //database

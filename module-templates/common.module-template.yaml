@@ -1,0 +1,16 @@
+settings:
+  kotlin:
+    version: "2.5.0"
+    freeCompilerArgs:
+      # Enables compiler warnings when return values are discarded.
+      - -Xreturn-value-checker=full
+      # Allows the compiler to resolve enum entries and sealed class members
+      # from their expected types without fully qualifying their names.
+      - -Xcontext-sensitive-resolution
+      # Enable `companion` blocks and `companion fun` extensions without
+      # defining or requiring a `companion object`
+      - -Xcompanion-blocks-and-extensions
+      # Enables identity-free value classes
+      - -Xfull-value-classes
+      # Prevents equality comparisons between incompatible structural types
+      - -Xstrict-equality-for-structural-classes

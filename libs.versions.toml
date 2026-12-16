@@ -1,0 +1,19 @@
+# https://kotlin-toolchain.org/latest/user-guide/dependencies/#project-catalog
+# https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog
+# https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
+
+[versions]
+exposed = "1.5.1"
+kotlinx-datetime = "0.8.0"
+ktgbotapi = "37.1.0"
+logback = "1.6.5"
+postgresql-r2dbc = "1.1.2.RELEASE"
+
+[libraries]
+exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
+exposed-kotlin-datetime = { module = "org.jetbrains.exposed:exposed-kotlin-datetime", version.ref = "exposed" }
+exposed-r2dbc = { module = "org.jetbrains.exposed:exposed-r2dbc", version.ref = "exposed" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+ktgbotapi = { module = "dev.inmo:tgbotapi", version.ref = "ktgbotapi" }
+logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+postgresql-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version.ref = "postgresql-r2dbc" }

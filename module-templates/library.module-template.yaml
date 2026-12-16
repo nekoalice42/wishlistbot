@@ -1,0 +1,8 @@
+settings:
+  kotlin:
+    explicitApi: strict
+
+# Workaround for KTC-6213
+test-settings:
+  kotlin:
+    explicitApi: disable

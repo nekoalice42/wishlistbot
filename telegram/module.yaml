@@ -1,0 +1,9 @@
+product: jvm/app
+
+apply: 
+  - //module-templates/common.module-template.yaml
+
+dependencies: 
+  - //core
+  - //database
+  - $libs.ktgbotapi
