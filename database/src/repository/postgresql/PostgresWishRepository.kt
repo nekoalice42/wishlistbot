@@ -9,8 +9,10 @@ import me.nekoalice.wishlist.core.models.id.WishId
 import me.nekoalice.wishlist.database.repository.base.WishRepository
 import me.nekoalice.wishlist.database.tables.WishReservations
 import me.nekoalice.wishlist.database.tables.Wishes
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.notInList
 import org.jetbrains.exposed.v1.r2dbc.*
 
 public class PostgresWishRepository(
@@ -24,7 +26,14 @@ public class PostgresWishRepository(
                 it[description] = wish.description
                 it[requestedQuantity] = wish.requestedQuantity
             }
-            batchInsertWishReservations(wish.reservations, wish.id)
+            WishReservations.batchInsert(wish.reservations) {
+                this[WishReservations.id] = it.id.value
+                this[WishReservations.wishId] = wish.id.value
+                this[WishReservations.userId] = requireIsUserId(it.user).value
+                this[WishReservations.timestamp] = it.timestamp
+                this[WishReservations.quantity] = it.quantity
+                this[WishReservations.state] = it.state
+            }
         }
     }
 
@@ -58,9 +67,18 @@ public class PostgresWishRepository(
 
     override suspend fun edit(wish: Wish) {
         tx(db) {
-            // TODO: properly manage reservations
-            WishReservations.deleteWhere { WishReservations.wishId eq wish.id.value }
-            batchInsertWishReservations(wish.reservations, wish.id)
+            WishReservations.deleteWhere {
+                (WishReservations.wishId eq wish.id.value) and
+                        (WishReservations.id notInList wish.reservations.map { it.id.value })
+            }
+            WishReservations.batchUpsert(wish.reservations) {
+                this[WishReservations.id] = it.id.value
+                this[WishReservations.wishId] = wish.id.value
+                this[WishReservations.userId] = requireIsUserId(it.user).value
+                this[WishReservations.timestamp] = it.timestamp
+                this[WishReservations.quantity] = it.quantity
+                this[WishReservations.state] = it.state
+            }
             Wishes.update(where = { Wishes.id eq wish.id.value }) {
                 it[title] = wish.title
                 it[description] = wish.description
@@ -74,18 +92,5 @@ public class PostgresWishRepository(
             WishReservations.deleteWhere { WishReservations.wishId eq id.value }
             Wishes.deleteWhere { Wishes.id eq id.value }
         }
-    }
-
-    @IgnorableReturnValue
-    private suspend fun batchInsertWishReservations(
-        items: Iterable<WishReservation>,
-        wishId: WishId,
-    ) = WishReservations.batchInsert(items) {
-        this[WishReservations.id] = it.id.value
-        this[WishReservations.wishId] = wishId.value
-        this[WishReservations.userId] = requireIsUserId(it.user).value
-        this[WishReservations.timestamp] = it.timestamp
-        this[WishReservations.quantity] = it.quantity
-        this[WishReservations.state] = it.state
     }
 }
