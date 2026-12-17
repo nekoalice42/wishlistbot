@@ -4,13 +4,26 @@ import me.nekoalice.wishlist.database.repository.base.UserRepository
 import me.nekoalice.wishlist.database.repository.base.WishRepository
 import me.nekoalice.wishlist.database.repository.postgresql.PostgresUserRepository
 import me.nekoalice.wishlist.database.repository.postgresql.PostgresWishRepository
+import me.nekoalice.wishlist.database.utils.OnlyForTests
 import me.nekoalice.wishlist.database.utils.SecretString
 import me.nekoalice.wishlist.database.utils.envOrNull
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
+import org.jetbrains.exposed.v1.r2dbc.R2dbcTransaction
+import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 
-public class PostgresDatabase internal constructor(db: R2dbcDatabase): Database {
+public class PostgresDatabase internal constructor(private val db: R2dbcDatabase): Database {
     override val users: UserRepository = PostgresUserRepository(db)
     override val wishes: WishRepository = PostgresWishRepository(db)
+
+    @OnlyForTests
+    internal suspend fun <T> runInTransaction(
+        readOnly: Boolean = false,
+        block: suspend R2dbcTransaction.() -> T,
+    ) = suspendTransaction(
+        db = db,
+        readOnly = readOnly,
+        statement = block,
+    )
 
     companion {
         public fun connect(params: ConnectionParams): PostgresDatabase =
