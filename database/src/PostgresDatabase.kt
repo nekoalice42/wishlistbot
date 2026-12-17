@@ -5,6 +5,7 @@ import me.nekoalice.wishlist.database.repository.base.WishRepository
 import me.nekoalice.wishlist.database.repository.postgresql.PostgresUserRepository
 import me.nekoalice.wishlist.database.repository.postgresql.PostgresWishRepository
 import me.nekoalice.wishlist.database.utils.SecretString
+import me.nekoalice.wishlist.database.utils.envOrNull
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 
 public class PostgresDatabase internal constructor(db: R2dbcDatabase): Database {
@@ -22,12 +23,37 @@ public class PostgresDatabase internal constructor(db: R2dbcDatabase): Database 
 
     public data class ConnectionParams(
         val host: String,
-        val port: Int = 5432,
+        val port: Int? = null,
         val username: String,
         val password: SecretString,
         val database: String,
+        val protocol: String? = null,
     ) {
         internal val connectionUrl: String
-            get() = "r2dbc:postgresql://$host:$port/$database"
+            get() = buildString {
+                append(protocol ?: DEFAULT_PROTOCOL, "://")
+                append(host)
+                port?.let { append(":", it) }
+                append("/", database)
+            }
+
+        companion {
+            public fun fromEnv(): ConnectionParams = fromEnv(::envOrNull)
+
+            internal fun fromEnv(envProvider: (String) -> String?) = ConnectionParams(
+                host = envProvider("POSTGRES_STORAGE_HOST")
+                    ?: error("Environment variable POSTGRES_STORAGE_HOST is not set"),
+                port = envProvider("POSTGRES_STORAGE_PORT")?.toInt(),
+                username = envProvider("POSTGRES_STORAGE_USER")
+                    ?: error("Environment variable POSTGRES_STORAGE_USER is not set"),
+                password = envProvider("POSTGRES_STORAGE_PASSWORD")?.let(::SecretString)
+                    ?: error("Environment variable POSTGRES_STORAGE_PASSWORD is not set"),
+                database = envProvider("POSTGRES_STORAGE_DB")
+                    ?: error("Environment variable POSTGRES_STORAGE_DB is not set"),
+                protocol = envProvider("POSTGRES_STORAGE_PROTOCOL"),
+            )
+
+            private const val DEFAULT_PROTOCOL = "r2dbc:postgresql"
+        }
     }
 }
