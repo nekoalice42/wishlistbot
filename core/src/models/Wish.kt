@@ -73,15 +73,12 @@ public class Wish(
         return WishReservation(
             user = user,
             timestamp = timestamp,
-            quantity = quantity,
+            initialQuantity = quantity,
         ).also { reservations.add(it) }
     }
 
     /** Marks the reservation with the given [id] as [mark]. */
-    public fun markReservation(
-        id: WishReservationId,
-        mark: WishReservationState,
-    ) {
+    public fun markReservation(id: WishReservationId, mark: WishReservationState) {
         /*
          * Valid transitions:
          *   Reserved <------|
@@ -97,6 +94,19 @@ public class Wish(
             }
         }
         reservation.state = mark
+    }
+
+    /** Changes the quantity of the reservation with the given [id] to [quantity]. */
+    public fun changeReservationQuantity(id: WishReservationId, quantity: UInt) {
+        val reservation = reservations.find { it.id == id }
+        requireNotNull(reservation) { "Reservation with id='$id' not found" }
+        requestedQuantity?.let {
+            val newTotalReservations = allocatedQuantity + quantity
+            require(newTotalReservations <= it) {
+                "Too much quantity requested to reserve, exceeded by ${newTotalReservations - it}"
+            }
+        }
+        reservation.quantity = quantity
     }
 
     /** Removes the reservation with the given [id]. */

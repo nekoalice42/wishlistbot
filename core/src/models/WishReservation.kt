@@ -10,19 +10,25 @@ public class WishReservation(
     /** Timestamp of the reservation. */
     public val timestamp: Instant,
 
-    /** Quantity of the wish reserved. Defaults to 1. */
-    public val quantity: UInt = 1u,
+    initialQuantity: UInt = 1u,
 
     initialState: WishReservationState = Reserved,
 
     /** Unique reservation identifier. */
     public val id: WishReservationId = WishReservationId.new(),
 ) {
+    /** Quantity of the wish reserved. Defaults to 1. */
+    public var quantity: UInt = initialQuantity
+        internal set(value) {
+            require(value > 0u) { "Quantity must be greater than 0" }
+            field = value
+        }
+
     /** State of the reservation. */
     public var state: WishReservationState = initialState
         internal set
 
     init {
-        require(quantity > 0u) { "Quantity must be greater than 0" }
+        require(initialQuantity > 0u) { "Quantity must be greater than 0" }
     }
 }

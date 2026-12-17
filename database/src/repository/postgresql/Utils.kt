@@ -53,7 +53,7 @@ internal companion fun WishReservation.fromRow(row: ResultRow) =
     WishReservation(
         user = UserId(row[WishReservations.userId].value),
         timestamp = row[WishReservations.timestamp],
-        quantity = row[WishReservations.quantity],
+        initialQuantity = row[WishReservations.quantity],
         initialState = row[WishReservations.state],
         id = row[WishReservations.id].value.let(::WishReservationId),
     )

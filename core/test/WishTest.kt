@@ -311,14 +311,14 @@ class WishTest {
             WishReservation(
                 user = alice,
                 timestamp = Instant.fromEpochSeconds(1789023456L),
-                quantity = 2u,
+                initialQuantity = 2u,
                 initialState = Purchased,
                 id = WishReservationId(aliceReservationId),
             ),
             WishReservation(
                 user = eva,
                 timestamp = Instant.fromEpochSeconds(1890234567L),
-                quantity = 3u,
+                initialQuantity = 3u,
                 initialState = Received,
                 id = WishReservationId(evaReservationId),
             ),
@@ -354,7 +354,7 @@ class WishTest {
             WishReservation(
                 user = newUser(),
                 timestamp = Instant.fromEpochSeconds(1234567890L),
-                quantity = 2u,
+                initialQuantity = 2u,
             ),
         )
         assertFailsRequirement {
@@ -374,13 +374,13 @@ class WishTest {
             WishReservation(
                 user = newUser(),
                 timestamp = Instant.fromEpochSeconds(1234567890L),
-                quantity = 1u,
+                initialQuantity = 1u,
                 id = reservationId,
             ),
             WishReservation(
                 user = newUser(),
                 timestamp = Instant.fromEpochSeconds(1234567891L),
-                quantity = 1u,
+                initialQuantity = 1u,
                 id = reservationId,
             ),
         )
