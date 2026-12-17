@@ -1,6 +1,5 @@
 package me.nekoalice.wishlist.core.test
 
-import me.nekoalice.wishlist.core.models.User
 import me.nekoalice.wishlist.core.models.Wish
 import me.nekoalice.wishlist.core.models.WishReservation
 import me.nekoalice.wishlist.core.models.WishReservationState
@@ -9,12 +8,6 @@ import me.nekoalice.wishlist.core.models.id.WishReservationId
 import kotlin.test.*
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
-
-@IgnorableReturnValue
-private inline fun assertFailsRequirement(block: () -> Any?) =
-    assertFailsWith<IllegalArgumentException>(block = block)
-
-private fun newUser() = object : User {}
 
 class WishTest {
     @Test
