@@ -24,9 +24,9 @@ private val database by lazy {
 }
 
 @OptIn(OnlyForTests::class)
-internal inline fun <T> runTestWithDatabase(
-    crossinline block: suspend (Database) -> T,
-): T = runBlocking {
+internal inline fun runTestWithDatabase(
+    crossinline block: suspend (Database) -> Unit,
+): Unit = runBlocking {
     database.runInTransaction { SchemaUtils.create(*allTables) }
     try {
         block(database)

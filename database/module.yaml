@@ -9,5 +9,6 @@ apply:
   - //module-templates/library.module-template.yaml
   - //module-templates/exposed.module-template.yaml
 
-dependencies: 
+dependencies:
   - //core
+  - $libs.postgresql.r2dbc: runtime-only
